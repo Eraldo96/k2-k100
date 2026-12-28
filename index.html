@@ -4,6 +4,41 @@
   <meta charset="UTF-8">
   <title>DnD Kostkorzucacz</title>
   <style>
+    :root {
+        color-scheme: light;
+        --page-background: #fff;
+        --text-color: #111;
+        --control-background: #fff;
+        --border-color: #ccc;
+        --entry-border-color: #ddd;
+    }
+
+    :root[data-theme="dark"] {
+        color-scheme: dark;
+        --page-background: #181a1b;
+        --text-color: #e8e6e3;
+        --control-background: #252829;
+        --border-color: #60686b;
+        --entry-border-color: #454b4e;
+    }
+
+    body {
+        background: var(--page-background);
+        color: var(--text-color);
+    }
+
+    input,
+    button {
+        color: var(--text-color);
+        background-color: var(--control-background);
+        margin-bottom: 10px;
+        align-items: end;
+    }
+
+    input[type="checkbox"] {
+        accent-color: #5684d8;
+    }
+
     .dice-section {
         display: flex;
         align-items: center;
@@ -21,17 +56,47 @@
     #rollResult {
         max-height: 260px;
         overflow-y: auto;
-        border: 1px solid #ccc;
+        border: 1px solid var(--border-color);
         padding: 8px;
     }
 
     .roll-entry {
-        border-bottom: 1px solid #ddd;
+        border-bottom: 1px solid var(--entry-border-color);
         padding: 8px 0;
     }
 
   </style>
   <script>
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      const themeToggle = document.getElementById('themeToggle');
+      if (themeToggle) {
+        const isDark = theme === 'dark';
+        themeToggle.setAttribute('aria-pressed', String(isDark));
+        themeToggle.textContent = isDark
+          ? 'Włącz jasny motyw'
+          : 'Włącz ciemny motyw';
+      }
+    }
+
+    function toggleTheme() {
+      const theme =
+        document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('theme', theme);
+      applyTheme(theme);
+    }
+
+    const savedTheme = localStorage.getItem('theme');
+    applyTheme(
+      savedTheme ||
+        (window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark'
+          : 'light')
+    );
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme(document.documentElement.dataset.theme);
+    });
+
     let wartosci_kosci = {
       'k2': 2,
       'k3': 3,
@@ -131,6 +196,9 @@
 </head>
 <body>
 <h1>Symulator rzutu kośćmi</h1>
+<button id="themeToggle" type="button" onclick="toggleTheme()">
+  Włącz ciemny motyw
+</button>
 <form id="diceForm">
   <!-- Dice Sections -->
   <!-- Add all dice color sections here -->
