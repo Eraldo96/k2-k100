@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>DnD Kostkorzucacz</title>
+  <style>
+    .dice-section {
+        display: flex;
+        align-items: center;
+        margin-bottom: 10px; /* Space between sections */
+    }
+
+    .dice-section > * {
+       margin-right: 10px; /* Space between items in a row */
+    }
+
+    /* .number-input {
+        width: 50px; // Width of number input
+    } */
+
+    .number_input{
+        width: 50px;
+    }
+
+    #rollResult {
+        max-height: 260px;
+        overflow-y: auto;
+        border: 1px solid #ccc;
+        padding: 8px;
+    }
+
+    .roll-entry {
+        border-bottom: 1px solid #ddd;
+        padding: 8px 0;
+    }
+
+  </style>
+  <script>
+    let wartosci_kosci = {
+      'k2': 2,
+      'k3': 3,
+      'k4': 4,
+      'k5': 5,
+      'k6': 6,
+      'k8': 8,
+      'k10': 10,
+      'k12': 12,
+      'k20': 20,
+      'k100': 100
+    };
+    let liczbaRzutow = 0;
+
+    function randomIntFromInterval(min, max) {
+      return Math.floor(Math.random() * (max - min +1) + min);
+    }
+
+    function rollDice(color) {
+      if (wartosci_kosci[color]) {
+        let roll = randomIntFromInterval(1, wartosci_kosci[color]);
+        let message = `Rzuciłeś kostką ${color} i wypadło ${roll}.`;
+        return { message: message, value: roll };
+      } else {
+        return { message: `Błąd: ${color} nie jest prawidłowym kolorem.`, value: 0 };
+      }
+    }
+
+    function rollDices() {
+      const resultArea = document.getElementById('rollResult');
+    
+      liczbaRzutow++;
+      document.getElementById('rollCount').textContent = liczbaRzutow;
+    
+      const wpis = document.createElement('article');
+      wpis.className = 'roll-entry';
+    
+      const naglowek = document.createElement('strong');
+      naglowek.textContent = `Rzut #${liczbaRzutow}`;
+      wpis.append(naglowek);
+    
+      let total = 0;
+    
+      const checkboxes = document.querySelectorAll(
+        'input[type="checkbox"][name="diceWall"]:checked'
+      );
+    
+      checkboxes.forEach(checkbox => {
+        const color = checkbox.value;
+        const countElementId = color + 'DiceCount';
+        const count = parseInt(document.getElementById(countElementId).value, 10);
+      
+        for (let i = 0; i < count; i++) {
+          const result = rollDice(color);
+        
+          const linia = document.createElement('p');
+          linia.textContent = result.message;
+          wpis.append(linia);
+        
+          total += result.value;
+        }
+      });
+    
+      const bonusCheckbox = document.querySelector(
+        'input[type="checkbox"][name="dodajBonus"]'
+      );
+      const bonusValue = bonusCheckbox.checked
+        ? parseInt(document.getElementById('dodajBonusCount').value, 10)
+        : 0;
+    
+      const penaltyCheckbox = document.querySelector(
+        'input[type="checkbox"][name="odejmijKare"]'
+      );
+      const penaltyValue = penaltyCheckbox.checked
+        ? parseInt(document.getElementById('odejmijKareCount').value, 10)
+        : 0;
+    
+      total = total + bonusValue - penaltyValue;
+    
+      const suma = document.createElement('p');
+      suma.textContent =
+        `Suma kostek z bonusami i karami: ${Math.floor(total)}`;
+      wpis.append(suma);
+    
+      resultArea.prepend(wpis);
+      resultArea.scrollTop = 0;
+    }
+
+    function clearResultArea(){
+      let resultArea = document.getElementById('rollResult');
+      resultArea.innerHTML = '';
+      liczbaRzutow = 0;
+      document.getElementById('rollCount').textContent = liczbaRzutow;
+    }
+
+  </script>
+</head>
+<body>
+<h1>Symulator rzutu kośćmi</h1>
+<form id="diceForm">
+  <!-- Dice Sections -->
+  <!-- Add all dice color sections here -->
+
+  <div class="dice-section">
+    <label><input type="checkbox" name="diceWall" value="k2"> Kość k2:</label>
+    <input type="number" class="number_input" id="k2DiceCount" value="1" min="0" ><br>
+  </div>
+  <div class="dice-section">
+    <label><input type="checkbox" name="diceWall" value="k3"> Kość k3:</label>
+    <input type="number" class="number_input" id="k3DiceCount" value="1" min="0" ><br>
+  </div>
+  <div class="dice-section">
+    <label><input type="checkbox" name="diceWall" value="k4"> Kość k4:</label>
+    <input type="number" class="number_input" id="k4DiceCount" value="1" min="0" ><br>
+  </div>
+  <div class="dice-section">
+    <label><input type="checkbox" name="diceWall" value="k5"> Kość k5:</label>
+    <input type="number" class="number_input" id="k5DiceCount" value="1" min="0" ><br>
+  </div>
+  <div class="dice-section">
+    <label><input type="checkbox" name="diceWall" value="k6"> Kość k6:</label>
+    <input type="number" class="number_input" id="k6DiceCount" value="1" min="0" ><br>
+  </div>
+  <div class="dice-section">
+    <label><input type="checkbox" name="diceWall" value="k8"> Kość k8:</label>
+    <input type="number" class="number_input" id="k8DiceCount" value="1" min="0" ><br>
+  </div>
+  <div class="dice-section">
+    <label><input type="checkbox" name="diceWall" value="k10"> Kość k10:</label>
+    <input type="number" class="number_input" id="k10DiceCount" value="1" min="0" ><br>
+  </div>
+  <div class="dice-section">
+    <label><input type="checkbox" name="diceWall" value="k100"> Kość k100:</label>
+    <input type="number" class="number_input" id="k100DiceCount" value="1" min="0" ><br>
+  </div>
+  <div class="dice-section">
+    <label><input type="checkbox" name="dodajBonus" value="dodajBonus"> Dodaj wartość bonusu:</label>
+    <input type="number" class="number_input" id="dodajBonusCount" value="0" min="0" ><br>
+  </div>
+  <div class="dice-section">
+    <label><input type="checkbox" name="odejmijKare" value="odejmijKare"> Odejmij wartość kary:</label>
+    <input type="number" class="number_input" id="odejmijKareCount" value="0" min="0" ><br>
+  </div>
+  <!-- Add other color sections similarly -->
+</form>
+<button onclick="rollDices()">Rzuć kostką/kostkami</button>
+<span>Liczba rzutów: <strong id="rollCount">0</strong></span>
+<button onclick="clearResultArea()">Wyczyść wyniki</button>
+<h2>Wynik:</h2>
+<div id="rollResult"></div>
+</body>
+</html>
